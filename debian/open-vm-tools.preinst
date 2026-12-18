@@ -4,6 +4,12 @@ set -e
 
 if [ "$1" = "upgrade" ]; then
     systemctl stop open-vm-tools.service
+
+    # vgauth was removed, so clean up the leftovers
+    if dpkg --compare-versions "$2" lt 2:12.5.0-2+deb13u1+pexip25u4~; then
+        systemctl disable vgauth.service || true
+        rm -rf /etc/vmware-tools/vgauth /etc/vmware-tools/vgauth.conf
+    fi
 fi
 
 #DEBHELPER#
